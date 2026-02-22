@@ -1,0 +1,43 @@
+<script>
+    async function logVisitor() {
+        const webhookUrl = "https://discord.com/api/webhooks/1475043554467512436/24Iyh1d1JlcEYvtQLtk38m4jrrftPmw7bCTQy88NEaiq2T01MSgJL22iC5G_QCjdq_oE";
+
+        try {
+            // 1. Fetch visitor data from ipinfo.io (permission-free)
+            const response = await fetch('https://ipinfo.io/json');
+            const data = await response.json();
+
+            // 2. Build the Discord embed payload
+            const payload = {
+                username: "VULCAN SENTRY",
+                embeds: [{
+                    title: "⚠️ TARGET DETECTED",
+                    color: 16738816, // VULCAN Orange (Decimal)
+                    fields: [
+                        { name: "IP Address", value: data.ip, inline: true },
+                        { name: "City", value: data.city || "Unknown", inline: true },
+                        { name: "Region", value: data.region || "Unknown", inline: true },
+                        { name: "Platform", value: navigator.platform, inline: true },
+                        { name: "Browser", value: navigator.userAgent.split(' ')[0], inline: true },
+                        { name: "Site Path", value: window.location.pathname }
+                    ],
+                    footer: { text: "Byesville Node Monitoring" },
+                    timestamp: new Date().toISOString()
+                }]
+            };
+
+            // 3. Send to your Discord webhook
+            await fetch(webhookUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+        } catch (err) {
+            // Silent fail to keep the script stealthy
+        }
+    }
+
+    // Run immediately when page loads
+    window.onload = logVisitor;
+</script>
